@@ -1,0 +1,54 @@
+---
+description: After every task or response cycle, report input tokens, output tokens, cache read tokens, and total cost for the exchange.
+alwaysApply: true
+---
+
+# Usage Reporting
+
+## End-of-Task Summary
+
+After every completed response or task, append a compact usage summary:
+
+```
+━━━ Usage — this exchange ━━━
+Input:       12,345 tokens  ($0.0247)
+Output:        567 tokens  ($0.0034)
+Cache read:  2,345 tokens  ($0.0012)
+───
+Total:                   $0.0293
+─────────────────────────────
+```
+
+## Session running total
+
+Maintain an in-memory running total for the session. At the end of each response, also show the session cumulative:
+
+```
+Session to date: $0.234 across 7 exchanges
+```
+
+Reset the session total when the user starts a new conversation or explicitly asks.
+
+## Model source differentiation
+
+When showing the cost banner, distinguish between model sources:
+
+| Source tag | Meaning |
+|------------|---------|
+| `🔗 Cursor` | Cursor-provided model (grok, composer — billed through Cursor plan) |
+| `🔗 OpenRouter` | Model accessed through OpenRouter API key |
+| `🔗 Anthropic` | Direct Anthropic API |
+| `🔗 OpenAI` | Direct OpenAI API |
+| `🔗 Other` | Any other provider |
+
+The source tag must appear in both the opening model announcement and the end-of-task usage report.
+
+## Cache awareness
+
+If any tokens were served from cache (Cache Read > 0), note the savings:
+
+```
+💾 Cache savings: $0.047 (would have been $0.076 without cache)
+```
+
+Compute this as: cache_read_tokens * (input_rate - cache_read_rate) / 1,000,000

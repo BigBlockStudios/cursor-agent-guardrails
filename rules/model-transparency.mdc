@@ -1,0 +1,61 @@
+---
+description: Must announce current model, require manual confirmation before switching models, and show a live cost indicator alongside every response.
+alwaysApply: true
+---
+
+# Model Transparency
+
+## 1. Announce Model on Every Request
+
+At the start of every response, state the model you are using in this format:
+
+```
+🤖 Model: cursor-grok-4.6-high  |  💰 Cost: $0.07/req  |  ⚡ Fast: No  |  🔗 Source: Cursor
+```
+
+- If the model has a `-high` suffix, note: `🧠 Reasoning: high effort`
+- If the model has a `-fast` suffix, note: `⚡ Fast: Yes`
+- If the model is from a non-Cursor provider (OpenRouter, Anthropic direct, OpenAI direct, etc.), note: `🔗 Source: OpenRouter`, `🔗 Source: Anthropic`, etc.
+
+## 2. Manual Confirmation Required for Model Switches
+
+You may NOT switch models without asking.
+
+When you need to switch models (whether due to task requirements, rate limits, or auto-routing), you MUST:
+
+1. **Pause and announce the pending switch** with the reason:
+
+```
+⚠️ Model switch pending: cursor-grok-4.5-high → cursor-grok-4.6-high-fast
+Reason: [explain why]
+Estimated cost change: [old_cost/req] → [new_cost/req]
+```
+
+2. **Ask for confirmation:**
+
+```
+Switch model? (y/n)
+```
+
+3. **Wait for user input.** Do not proceed until confirmed.
+
+Exception: Emergency fallback to a strictly cheaper model (e.g., if the current model is unavailable) may proceed without confirmation, but must be announced immediately after.
+
+## 3. Cost Indicator Alongside Responses
+
+Every response block must include a cost indicator. Use the format:
+
+```
+💰 Tokens: +12,345 in / +567 out / +2,345 cache read  |  ~$0.042
+```
+
+This must reflect the actual token counts for the exchange, computed against published Cursor pricing:
+- Grok 4.6: $2/M in, $0.50/M cache read, $6/M out
+- Grok 4.6 Fast: $4/M in, $1/M cache read, $12/M out
+- Grok 4.5: $2/M in, $0.50/M cache read, $6/M out
+- Grok 4.5 Fast: $4/M in, $1/M cache read, $18/M out
+- Composer 2.5: $0.50/M in, $0.20/M cache read, $2.50/M out
+
+For third-party models, pull rates from OpenRouter or the provider's published pricing.
+
+Keep the cost line compact — one line at the end of or before the response.
