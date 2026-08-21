@@ -19,10 +19,11 @@ if hasattr(sys.stdout, "reconfigure"):
 
 
 CONFIG_PATHS = [
-    os.path.expanduser("~/.config/openrouter/key.json"),
-    os.path.expanduser("~/.config/openrouter/credentials.json"),
+    os.path.expanduser("~/.cursor/openrouter-key.json"),
     os.path.expanduser("~/.openrouter_key"),
     os.path.expanduser("~/.openrouter-key"),
+    os.path.expanduser("~/.config/openrouter/key.json"),
+    os.path.expanduser("~/.config/openrouter/credentials.json"),
 ]
 
 def load_stored_key() -> Optional[str]:
@@ -41,16 +42,22 @@ def load_stored_key() -> Optional[str]:
     return None
 
 def save_stored_key(api_key: str) -> str:
-    target_path = CONFIG_PATHS[0]
-    os.makedirs(os.path.dirname(target_path), exist_ok=True)
-    with open(target_path, "w", encoding="utf-8") as f:
-        json.dump({"api_key": api_key.strip()}, f, indent=2)
-    # Set restrictive permissions (user read/write only)
-    try:
-        os.chmod(target_path, 0o600)
-    except Exception:
-        pass
-    return target_path
+    # Try preferred locations in order
+    for target_path in CONFIG_PATHS:
+        try:
+            parent = os.path.dirname(target_path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(target_path, "w", encoding="utf-8") as f:
+                json.dump({"api_key": api_key.strip()}, f, indent=2)
+            try:
+                os.chmod(target_path, 0o600)
+            except Exception:
+                pass
+            return target_path
+        except Exception:
+            continue
+    raise PermissionError("Could not write key to any candidate configuration path.")
 
 def get_api_key(cli_key: Optional[str]) -> Optional[str]:
     if cli_key:
