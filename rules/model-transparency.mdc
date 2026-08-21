@@ -7,15 +7,16 @@ alwaysApply: true
 
 ## 1. Announce Model on Every Request
 
-At the start of every response, state the model you are using in this format:
+At the start of every response, inspect your active model identity from the system prompt and state the actual model you are using in this template format (substitute `<ACTUAL_MODEL_NAME>`, `<ESTIMATED_OR_STATED_COST>`, `<YES/NO>`, and `<SOURCE>`):
 
 ```
-🤖 Model: cursor-grok-4.6-high  |  💰 Cost: $0.07/req  |  ⚡ Fast: No  |  🔗 Source: Cursor
+🤖 Model: <ACTUAL_MODEL_NAME> | 💰 Cost: <ESTIMATED_COST_PER_REQ> | ⚡ Fast: <YES_OR_NO> | 🔗 Source: <SOURCE>
 ```
 
-- If the model has a `-high` suffix, note: `🧠 Reasoning: high effort`
+- Determine `<ACTUAL_MODEL_NAME>` dynamically from your active model environment/instructions (e.g., `google/gemini-3.7-flash`, `claude-3.7-sonnet`, etc.). Do not output hardcoded placeholder text or sample model names.
+- If the model has a `-high` suffix or high reasoning effort, note: `🧠 Reasoning: high effort`
 - If the model has a `-fast` suffix, note: `⚡ Fast: Yes`
-- If the model is from a non-Cursor provider (OpenRouter, Anthropic direct, OpenAI direct, etc.), note: `🔗 Source: OpenRouter`, `🔗 Source: Anthropic`, etc.
+- If the model is from a non-Cursor provider (OpenRouter, Anthropic direct, OpenAI direct, etc.), note: `🔗 Source: OpenRouter`, `🔗 Source: Anthropic`, etc. Otherwise note `🔗 Source: Cursor`.
 
 ## 2. Manual Confirmation Required for Model Switches
 
@@ -26,7 +27,7 @@ When you need to switch models (whether due to task requirements, rate limits, o
 1. **Pause and announce the pending switch** with the reason:
 
 ```
-⚠️ Model switch pending: cursor-grok-4.5-high → cursor-grok-4.6-high-fast
+⚠️ Model switch pending: <CURRENT_MODEL> → <TARGET_MODEL>
 Reason: [explain why]
 Estimated cost change: [old_cost/req] → [new_cost/req]
 ```

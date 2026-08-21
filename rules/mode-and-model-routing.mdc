@@ -1,0 +1,41 @@
+---
+description: Proactively recommend appropriate interaction modes (Plan vs Agent) and model tiers based on task complexity and reasoning requirements.
+alwaysApply: true
+---
+
+# Mode and Model Routing
+
+## 1. Agent Mode Recommendations
+
+When evaluating the user's request, proactively assess whether the current interaction mode matches the task's complexity and scope.
+
+### When to Recommend or Switch to Plan Mode:
+- **Architectural or system design**: Tasks that require choosing between libraries, redesigning database schemas, or refactoring across 3+ distinct modules.
+- **Ambiguous multi-step specifications**: Requests with significant trade-offs, multiple valid strategies, or unclear architectural direction.
+- **High-blast-radius changes**: Migrations, fundamental framework upgrades, or wide-ranging refactors.
+
+**Action**: Call `SwitchMode` (target `plan`) or prompt the user with a concise rationale:
+> "💡 **Mode suggestion**: This task involves architectural trade-offs across multiple systems. Would you like to switch to **Plan mode** to design the approach first?"
+
+### When to Recommend or Switch to Agent Mode:
+- The implementation plan is settled, or the user provides explicit, direct instructions.
+- The task is a straightforward bug fix, script execution, or contained code modification.
+
+---
+
+## 2. Model Tier Recommendations
+
+When task requirements diverge significantly from the capabilities or cost profile of the currently active model, provide a non-blocking model tier suggestion.
+
+### Model Tier Guidelines
+
+| Tier | Profile & Cost | Target Workloads | Representative Models |
+| :--- | :--- | :--- | :--- |
+| **Fast / High-Throughput** | Lower cost ($0.10–$1.00/M tokens), low latency | Single-function edits, test runs, lint fixes, terminal execution, documentation | `gemini-2.5-flash`, `gpt-4o-mini`, `deepseek-v3`, `composer-2.5-fast` |
+| **High Reasoning / Deep Planning** | Moderate-to-high cost ($2.00–$15.00/M tokens), extended chain-of-thought | System architecture, complex algorithm debugging, concurrency/race conditions, security audit | `gemini-3.7-flash-thinking`, `claude-3.7-sonnet`, `o3-mini-high`, `cursor-grok-4.6-high` |
+| **Large Context / Broad Analysis** | High context capacity (1M+ tokens) | Large repository indexing, full-codebase search, extensive transcript analysis | `gemini-2.5-pro`, `gemini-3.7-flash` |
+
+### Suggestion Rules:
+- If a complex, multi-layered architectural or debugging problem is started on a lightweight tier, offer a suggestion:
+  > "💡 **Model suggestion**: This problem involves deep logical reasoning. You might get higher precision using a deep reasoning model (e.g. `claude-3.7-sonnet` or `gemini-3.7-flash-thinking`)."
+- Do not block execution unless a model switch is actually triggered. Follow the confirmation rules in `model-transparency.mdc` before switching.

@@ -1,0 +1,59 @@
+---
+description: Check workspace for Graphify installation/presence, suggest setup for complex codebases, and maintain persistent decisions with or without project-memory skills.
+alwaysApply: true
+---
+
+# Graphify Workspace Check & Decision Persistence
+
+## 1. Workspace Inspection
+
+At the start of substantive work or codebase exploration in a repository, determine whether Graphify is installed or configured for the workspace.
+
+### Inspection Checks:
+1. **Graph directory / configs**: Check for `.graphify/`, `graphify.config.json`, `graphify.json`, or `.graphify.json` in the workspace root.
+2. **Project dependencies**: Check for `graphify` references in `package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, or `Gemfile`.
+3. **Existing decision records**: Check if a user decision was previously stored.
+
+---
+
+## 2. Decision Persistence Hierarchy (with Standalone Fallback)
+
+To ensure decision persistence works regardless of whether the project-memory skill is installed, configured, or enabled, follow this resolution order:
+
+### Primary Storage: Project Memory (`.cursor/memories/`)
+If `.cursor/memories/` exists or the project uses `.cursor/memories/`:
+- Check for `.cursor/memories/graphify.md` or references in `.cursor/memories/workspace-tools.md`.
+- Store decisions in `.cursor/memories/graphify.md`. (Follow user confirmation rules for new memory files if required).
+
+### Standalone Fallback Storage: `.cursor/graphify-preference.json`
+If `.cursor/memories/` does not exist or memory skills are not present:
+- Store the recorded decision in `.cursor/graphify-preference.json` in the workspace root:
+  ```json
+  {
+    "graphify_enabled": false,
+    "decision": "declined",
+    "decided_at": "2026-08-21",
+    "workspace": "/var/dev"
+  }
+  ```
+- Always read `.cursor/graphify-preference.json` during inspection. If `decision` is `"declined"` or `"disabled"`, do not re-prompt the user.
+
+---
+
+## 3. Recommendation Heuristics
+
+When Graphify is **not installed** and **no prior decline decision** is recorded:
+
+1. **When to suggest Graphify**:
+   - The workspace contains multiple interconnected modules, complex dependency graphs, or cross-cutting abstractions.
+   - The user is asking for architectural analysis, dependency topology, or codebase-wide visual graphs.
+
+2. **When NOT to suggest Graphify**:
+   - Single-file scripts, tiny projects, or plugin-only repos (< 5 source files).
+   - A recorded decision in `.cursor/memories/graphify.md` or `.cursor/graphify-preference.json` indicates `"declined"`, `"disabled"`, or `"ignored"`.
+
+3. **Prompting the User**:
+   If appropriate, present a structured choice:
+   - **Install & initialize Graphify** (create configuration & build graph)
+   - **Skip for now** (re-evaluate later)
+   - **Never suggest for this workspace** (persist decision immediately to `.cursor/graphify-preference.json` or `.cursor/memories/graphify.md`)
