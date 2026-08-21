@@ -129,7 +129,7 @@ def main():
             total_monthly_usage = sum(float(k.get("usage_monthly", 0) or 0) for k in all_keys)
             total_daily_usage = sum(float(k.get("usage_daily", 0) or 0) for k in all_keys)
             
-            print(f"\n🏢 OpenRouter Management Overview ({len(all_keys)} API keys found)")
+            print(f"\n🏢 OpenRouter Management Overview [Concrete API] ({len(all_keys)} API keys found)")
             print(f"💰 Total Account Spend (All Keys): ${total_acc_usage:.4f}")
             print(f"📅 Monthly Usage: ${total_monthly_usage:.4f} | Daily Usage: ${total_daily_usage:.4f}")
             print(f"\n── Per-Key Spend Breakdown ──")

@@ -118,25 +118,25 @@ savings = cache_read_tokens * (input_rate - cache_read_rate) / 1,000,000
 
 ## Usage Output Template
 
-When presenting usage data, use this format:
+When presenting usage data, use this format and always specify whether metrics are concrete or estimated:
 
 ```
-📊 Usage Report — [period]
+📊 Usage Report — [period] (Data Source: [Concrete API | CSV Export | Estimated])
 
 Plan: Pro ($20/mo)
 Cursor Models pool: [X]% remaining  (or "Exhausted" / "Not shown")
 Other Models pool: $[X] / $20 remaining
 
-── Top models this period ──
+── Top models this period [Concrete API] ──
 cursor-grok-4.6-high:   45.3M tokens, $32.17
 cursor-grok-4.6-high-fast:  3.8M tokens, $5.44
 cursor-grok-4.5-high:  152.1M tokens, $108.04
 
-── On-demand charges ──
+── On-demand charges [Concrete API] ──
 $40.22 across 38 requests
 
-── OpenRouter charges ──
-$0.00 (no OpenRouter usage detected)
+── OpenRouter charges [Concrete API] ──
+Total Account Spend: $2.3739 across 2 keys
 ```
 
 ## Scripts

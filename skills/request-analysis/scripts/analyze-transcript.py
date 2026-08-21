@@ -110,7 +110,7 @@ def main():
                 if file == "SKILL.md":
                     loaded_skills.append(os.path.join(root, file))
 
-    print("━━━ Request Analysis ━━━")
+    print("━━━ Request Analysis [Transcript Estimated] ━━━")
     print(f"Transcript: {transcript_path}")
     print(f"Model: {args.model_rate} (${rate['input']}/M in, ${rate['output']}/M out)\n")
 

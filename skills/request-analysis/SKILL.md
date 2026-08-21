@@ -82,12 +82,12 @@ component_cost = component_tokens × model_input_rate / 1,000,000
 
 ## Output Template
 
-Present findings in this format:
+Present findings in this format and clearly mark estimated components:
 
 ```
-━━━ Request Analysis — exchange N ━━━
+━━━ Request Analysis — exchange N [Transcript Estimated] ━━━
 
-Input tokens by source:
+Input tokens by source [Estimated from transcript characters]:
   System prompt:              2,000  ($0.0040)  — baseline
   alwaysApply rules:          1,200  ($0.0024)  — model-transparency, usage-reporting
   Loaded skills:                800  ($0.0016)  — usage-monitor (not used this exchange)
@@ -96,10 +96,10 @@ Input tokens by source:
   Conversation history:      12,000  ($0.0240)  — 6 prior exchanges
   Tool results:               3,500  ($0.0070)  — 4 tool calls
 ─────────────────────────────────────────
-Total input:                 25,150  ($0.0503)
-Total output:                 1,200  ($0.0072)  (output rate: $6/M)
+Total input [Estimated]:     25,150  ($0.0503)
+Total output [Estimated]:     1,200  ($0.0072)  (output rate: $6/M)
 ─────────────────────────────────────────
-Combined:                            ($0.0575)
+Combined [Estimated]:                ($0.0575)
 
 Overhead flags:
   ⚠️ usage-monitor skill: 800 tokens loaded but not used this exchange
