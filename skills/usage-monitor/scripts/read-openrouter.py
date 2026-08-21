@@ -117,32 +117,60 @@ def main():
         sys.exit(1)
 
     print("📊 Connecting to OpenRouter API...")
+    
+    # Check if this is a Management Key by trying /api/v1/keys first
+    is_management_key = False
     try:
-        key_data = api_request("https://openrouter.ai/api/v1/auth/key", api_key)
-        data = key_data.get("data", {})
-        label = data.get("label", "Default Key")
-        usage = data.get("usage", 0.0)
-        limit = data.get("limit")
-        limit_remaining = data.get("limit_remaining")
-        is_free_tier = data.get("is_free_tier", False)
+        keys_resp = api_request("https://openrouter.ai/api/v1/keys", api_key)
+        all_keys = keys_resp.get("data", [])
+        if isinstance(all_keys, list) and len(all_keys) > 0:
+            is_management_key = True
+            total_acc_usage = sum(float(k.get("usage", 0) or 0) for k in all_keys)
+            total_monthly_usage = sum(float(k.get("usage_monthly", 0) or 0) for k in all_keys)
+            total_daily_usage = sum(float(k.get("usage_daily", 0) or 0) for k in all_keys)
+            
+            print(f"\n🏢 OpenRouter Management Overview ({len(all_keys)} API keys found)")
+            print(f"💰 Total Account Spend (All Keys): ${total_acc_usage:.4f}")
+            print(f"📅 Monthly Usage: ${total_monthly_usage:.4f} | Daily Usage: ${total_daily_usage:.4f}")
+            print(f"\n── Per-Key Spend Breakdown ──")
+            for k in all_keys:
+                k_name = k.get("name") or k.get("label") or "Unnamed Key"
+                k_usage = float(k.get("usage", 0) or 0)
+                k_month = float(k.get("usage_monthly", 0) or 0)
+                k_limit = k.get("limit")
+                limit_str = f" / ${k_limit:.2f}" if k_limit is not None else ""
+                print(f"  • {k_name:<30} Total: ${k_usage:>8.4f} (Month: ${k_month:>8.4f}{limit_str})")
+    except Exception:
+        pass
 
-        print(f"\n🔑 Key Label: {label}")
-        print(f"💰 Account Usage: ${usage:.4f}")
-        if limit is not None:
-            print(f"💳 Credit Limit: ${limit:.4f}")
-        if limit_remaining is not None:
-            print(f"⚡ Remaining Credits: ${limit_remaining:.4f}")
-        if is_free_tier:
-            print("ℹ️ Free tier account")
+    # Fallback / standard key info check via /api/v1/auth/key
+    if not is_management_key:
+        try:
+            key_data = api_request("https://openrouter.ai/api/v1/auth/key", api_key)
+            data = key_data.get("data", {})
+            label = data.get("label", "Default Key")
+            usage = data.get("usage", 0.0)
+            limit = data.get("limit")
+            limit_remaining = data.get("limit_remaining")
+            is_free_tier = data.get("is_free_tier", False)
 
-    except urllib.error.HTTPError as e:
-        print(f"❌ OpenRouter API request failed (HTTP {e.code}): {e.reason}")
-        if e.code == 401:
-            print("Please verify that your OpenRouter API key is valid.")
-        sys.exit(1)
-    except Exception as e:
-        print(f"❌ Error connecting to OpenRouter: {e}")
-        sys.exit(1)
+            print(f"\n🔑 Key Label: {label}")
+            print(f"💰 Account Usage: ${usage:.4f}")
+            if limit is not None:
+                print(f"💳 Credit Limit: ${limit:.4f}")
+            if limit_remaining is not None:
+                print(f"⚡ Remaining Credits: ${limit_remaining:.4f}")
+            if is_free_tier:
+                print("ℹ️ Free tier account")
+
+        except urllib.error.HTTPError as e:
+            print(f"❌ OpenRouter API request failed (HTTP {e.code}): {e.reason}")
+            if e.code == 401:
+                print("Please verify that your OpenRouter API key is valid.")
+            sys.exit(1)
+        except Exception as e:
+            print(f"❌ Error connecting to OpenRouter: {e}")
+            sys.exit(1)
 
     # Fetch recent usage if endpoint available
     try:
