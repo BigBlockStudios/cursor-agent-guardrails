@@ -82,31 +82,31 @@ component_cost = component_tokens × model_input_rate / 1,000,000
 
 ## Output Template
 
-Present findings in this format and clearly mark estimated components:
+Present findings in this format with the standard Efficiency Scorecard and clearly mark estimated components:
 
 ```
-━━━ Request Analysis — exchange N [Transcript Estimated] ━━━
+━━━ Request Analysis [Transcript Estimated] ━━━
 
-Input tokens by source [Estimated from transcript characters]:
-  System prompt:              2,000  ($0.0040)  — baseline
-  alwaysApply rules:          1,200  ($0.0024)  — model-transparency, usage-reporting
-  Loaded skills:                800  ($0.0016)  — usage-monitor (not used this exchange)
-  User instructions:            450  ($0.0009)
-  Attached files:             5,200  ($0.0104)  — 3 files
-  Conversation history:      12,000  ($0.0240)  — 6 prior exchanges
-  Tool results:               3,500  ($0.0070)  — 4 tool calls
-─────────────────────────────────────────
-Total input [Estimated]:     25,150  ($0.0503)
-Total output [Estimated]:     1,200  ($0.0072)  (output rate: $6/M)
-─────────────────────────────────────────
-Combined [Estimated]:                ($0.0575)
+Transcript: <path_to_transcript>
+Model Profile: <model_name> ($<in_rate>/M in, $<out_rate>/M out)
+Total Completed Exchanges: <N>
+Gross Ingest Tokens [Estimated]: ~<count> ($<cost>)
+Gross Output Tokens [Estimated]: ~<count> ($<cost>)
+Net Session Spend [Estimated]: ~$<cost>
+Effective Cache Hit Rate: ~<percentage>%
 
-Overhead flags:
-  ⚠️ usage-monitor skill: 800 tokens loaded but not used this exchange
-  ⚠️ rules/rules.mdc: 400 tokens loaded but not referenced in response
-  ⚠️ Attached "src/main.ts" (2,100 tokens): only 120 lines referenced
+### Efficiency Scorecard
 
-Savings opportunity: ~1,200 tokens ($0.0024) per exchange by scoping unused rules
+| Area | Efficiency | Assessment |
+| :--- | :---: | :--- |
+| **Model Selection** | **High / Moderate / Low** | <Evaluation of chosen model cost vs task difficulty> |
+| **Prompt Caching** | **High / Moderate / Low** | <Evaluation of cache reuse across repeated prompts/rules> |
+| **Tool Execution Density** | **High / Moderate / Low** | <Evaluation of tool call batching vs sequential roundtrips> |
+| **Response Brevity** | **High / Moderate / Low** | <Evaluation of completion lengths and token economy> |
+
+### Overhead & Improvement Flags
+- ⚠️ <Any identified rule, context, or tool overhead>
+- 💡 <Actionable optimization recommendations>
 ```
 
 ## Iterative Improvement
