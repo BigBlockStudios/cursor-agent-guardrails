@@ -141,4 +141,8 @@ $0.00 (no OpenRouter usage detected)
 
 ## Scripts
 
-For automated CSV analysis, see [scripts/analyze-usage.ps1](scripts/analyze-usage.ps1).
+For automated usage analysis and OpenRouter balance checking:
+- **OpenRouter Account & Usage**: `python3 scripts/read-openrouter.py` (looks up API key in `OPENROUTER_API_KEY`, CLI flag `--api-key`, or stored config in `~/.config/openrouter/key.json`).
+  - To save a key once: `python3 scripts/read-openrouter.py --set-key <YOUR_KEY>`
+- **Cursor CSV Analyzer**: `python3 scripts/analyze-usage.py <path_to_csv>`
+- PowerShell variants also maintained in `scripts/*.ps1` for Windows environments.

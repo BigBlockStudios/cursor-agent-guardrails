@@ -124,4 +124,7 @@ Keep a running note in `.cursor/skills/request-analysis/learnings.md` for patter
 
 ## Scripts
 
-For automated transcript analysis, see [scripts/analyze-transcript.ps1](scripts/analyze-transcript.ps1).
+For automated transcript analysis, use the Python tool:
+- `python3 scripts/analyze-transcript.py` (Linux / macOS / WSL)
+- Options: `--exchange N`, `--overhead-only`, `--model-rate <profile>`
+- PowerShell script also preserved at [scripts/analyze-transcript.ps1](scripts/analyze-transcript.ps1) for Windows environments.
