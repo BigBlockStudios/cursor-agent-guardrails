@@ -1,24 +1,55 @@
 ---
-description: Must announce current model, require manual confirmation before switching models, and show a live cost indicator alongside every response.
+description: Must announce current model and whether Graphify data will be used at the start and end of every response, and require manual confirmation before switching models.
 alwaysApply: true
 ---
 
 # Model Transparency
 
-## 1. Announce Model on Every Request
+## 1. Announce Model and Graphify Status on Every Request
 
-At the start of every response, inspect your active model identity from the system prompt and state the actual model you are using in this template format (substitute `<ACTUAL_MODEL_NAME>`, `<ESTIMATED_OR_STATED_COST>`, `<YES/NO>`, and `<SOURCE>`):
+At the start of every response, inspect your active model identity from the system prompt and state the actual model you are using in this template format (substitute `<ACTUAL_MODEL_NAME>`, `<YES/NO>`, `<SOURCE>`, and `<GRAPHIFY_STATUS>`):
 
 ```
-🤖 Model: <ACTUAL_MODEL_NAME> | 💰 Cost: <ESTIMATED_COST_PER_REQ> | ⚡ Fast: <YES_OR_NO> | 🔗 Source: <SOURCE>
+🤖 Model: <ACTUAL_MODEL_NAME> | ⚡ Fast: <YES_OR_NO> | 🔗 Source: <SOURCE> | 🧬 Graphify: <GRAPHIFY_STATUS>
 ```
 
 - Determine `<ACTUAL_MODEL_NAME>` dynamically from your active model environment/instructions (e.g., `google/gemini-3.7-flash`, `claude-3.7-sonnet`, etc.). Do not output hardcoded placeholder text or sample model names.
 - If the model has a `-high` suffix or high reasoning effort, note: `🧠 Reasoning: high effort`
 - If the model has a `-fast` suffix, note: `⚡ Fast: Yes`
-- If the model is from a non-Cursor provider (OpenRouter, Anthropic direct, OpenAI direct, etc.), note: `🔗 Source: OpenRouter`, `🔗 Source: Anthropic`, etc. Otherwise note `🔗 Source: Cursor`.
+- **Source Determination**:
+  - If the active model name includes a provider prefix or slug format common to OpenRouter routing (e.g., `google/gemini-...`, `anthropic/claude-...`, `openai/gpt-...`, `meta-llama/...`, `moonshotai/...`, `mistralai/...`, `deepseek/...`, `qwen/...`) or is routed via OpenRouter API / custom OpenRouter model config, note `🔗 Source: OpenRouter`.
+  - If the model is from a direct vendor API, note `🔗 Source: Anthropic`, `🔗 Source: OpenAI`, etc.
+  - If the model is directly a Cursor built-in native model without an external prefix (e.g. `composer-2.5-fast`, `cursor-small`), note `🔗 Source: Cursor`.
 
-## 2. Manual Confirmation Required for Model Switches
+### Start-of-Response Graphify Status
+
+Run the workspace inspection from the `graphify-check.mdc` rule (graph directory/configs, project dependencies, `.cursor/graphify-preference.json`, `.cursor/memories/`) before composing the banner, then set `<GRAPHIFY_STATUS>` to exactly one of:
+
+| Status | When to use it |
+|--------|----------------|
+| `yes — will use` | The workspace has a Graphify installation or built graph (`graphify-out/`, `.graphify/`, `graphify.config.json`), no decline decision is recorded, and this request is a codebase question the Graphify skill can serve. |
+| `no` | The request is not a codebase/architecture question (e.g. editing these rules, running a command, a general conversation), so Graphify data will not be consulted even if installed. |
+| `no — not installed` | No Graphify installation, config, or built graph exists in the workspace. |
+| `no — declined` | A recorded decision in `.cursor/graphify-preference.json` or `.cursor/memories/graphify.md` is `"declined"`, `"disabled"`, or `"ignored"`. |
+
+- The start banner is a **declaration of intent**: base it on the inspection and the request type, not on whether the Graphify tools have actually been called yet.
+- Keep the whole banner on one line; do not add extra explanation around it.
+
+## 2. End-of-Response Footer Banner
+
+At the very end of every response, output the footer banner including a list of any skills actively consulted, read, or executed during that response turn:
+
+```
+🤖 Model: <ACTUAL_MODEL_NAME> | ⚡ Fast: <YES_OR_NO> | 🔗 Source: <SOURCE> | 🧬 Graphify: <GRAPHIFY_STATUS> | 🛠️ Skills: <SKILLS_USED>
+```
+
+- Substitute `<SKILLS_USED>` with:
+  - A comma-separated list of skill names used/read in the turn (e.g., `usage-monitor, request-analysis`).
+  - `none` if no skills were consulted or executed during the response.
+- Do not recalculate token heuristics, estimated costs, or session summaries.
+- Keep the footer on a single line.
+
+## 3. Manual Confirmation Required for Model Switches
 
 You may NOT switch models without asking.
 
